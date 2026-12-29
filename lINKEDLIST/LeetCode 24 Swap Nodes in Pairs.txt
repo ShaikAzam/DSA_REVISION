@@ -1,0 +1,177 @@
+LeetCode 24: Swap Nodes in Pairs
+
+Difficulty: Medium
+Topic: Linked List, Two Pointers
+Approach: Iterative Using Dummy Node
+
+1. Problem Statement
+
+Given the head of a singly linked list, swap every two adjacent nodes and return the head of the modified linked list.
+
+Note: We must swap the actual nodes by changing their links, not their values.
+
+2. Examples
+
+Example 1: Even Number of Nodes
+
+Input:
+1 -> 2 -> 3 -> 4 -> null
+ 
+Output:
+2 -> 1 -> 4 -> 3 -> null
+
+Example 2: Odd Number of Nodes
+
+Input:
+1 -> 2 -> 3 -> 4 -> 5 -> null
+ 
+Output:
+2 -> 1 -> 4 -> 3 -> 5 -> null
+
+The last node remains unchanged because it has no pair.
+
+Example 3: Single Node
+
+Input:  1 -> null
+Output: 1 -> null
+
+Example 4: Empty List
+
+Input:  head = null
+Output: null
+3. Intuition
+
+The main idea is to swap two adjacent nodes by modifying their next pointers.
+
+We use a dummy node to simplify pointer manipulation, especially when swapping the first two nodes.
+
+For each pair, we maintain:
+
+first: Node before the current pair.
+second: First node of the pair.
+third: Second node of the pair.
+thirdNext: Node after the pair.
+
+Example:
+
+Before swapping:
+
+dummy -> 1 -> 2 -> 3 -> 4
+
+Here:
+
+first = dummy;
+second = 1;
+third = 2;
+thirdNext = 3;
+
+We swap the nodes using three pointer changes:
+
+second.next = thirdNext;
+third.next = second;
+first.next = third;
+
+After swapping:
+
+dummy -> 2 -> 1 -> 3 -> 4
+
+Now move to the next pair:
+
+first = second;
+second = first.next;
+
+Repeat until fewer than two nodes remain.
+
+4. Java Code
+class Solution {
+    public ListNode swapPairs(ListNode head) {
+ 
+        ListNode dummyNode = new ListNode(-1);
+        dummyNode.next = head;
+ 
+        ListNode first = dummyNode;
+        ListNode second = head;
+ 
+        while (second != null && second.next != null) {
+ 
+            ListNode third = second.next;
+            ListNode thirdNext = third.next;
+ 
+            // Swap the nodes
+            second.next = thirdNext;
+            third.next = second;
+            first.next = third;
+ 
+            // Move to the next pair
+            first = second;
+            second = first.next;
+        }
+ 
+        return dummyNode.next;
+    }
+}
+5. Dry Run with Example
+
+Input:
+
+1 -> 2 -> 3 -> 4 -> null
+
+Iteration 1:
+
+first = dummy
+second = 1
+third = 2
+thirdNext = 3
+
+After swapping:
+
+2 -> 1 -> 3 -> 4
+
+Move pointers:
+
+first = second;       // 1
+second = first.next;  // 3
+
+Iteration 2:
+
+first = 1
+second = 3
+third = 4
+thirdNext = null
+
+After swapping:
+
+2 -> 1 -> 4 -> 3 -> null
+
+Move pointers:
+
+first = second;       // 3
+second = first.next;  // null
+
+The loop terminates.
+
+Final Output:
+
+2 -> 1 -> 4 -> 3 -> null
+6. Time and Space Complexity
+
+Time Complexity: O(n)
+
+We traverse the linked list once.
+Each iteration swaps two nodes.
+Each swap takes constant time, O(1).
+For n nodes, we perform approximately n/2 swaps.
+
+Therefore:
+
+Time Complexity = O(n)
+
+Space Complexity: O(1)
+
+We use only a dummy node and a fixed number of pointers.
+No extra arrays or data structures are created.
+The extra space does not depend on the number of nodes.
+
+Therefore:
+
+Space Complexity = O(1)
