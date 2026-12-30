@@ -1,0 +1,204 @@
+LeetCode 82: Remove Duplicates from Sorted List II
+==================================================
+Difficulty: Medium
+Topic: Linked List, Two Pointers
+Time Complexity: O(n)
+Space Complexity: O(1)
+
+1. PROBLEM STATEMENT
+--------------------
+Given the head of a sorted linked list, delete all nodes that have duplicate numbers, leaving only distinct numbers from the original list. Return the sorted linked list.
+
+Important: Unlike LeetCode 83, remove EVERY occurrence of a duplicated value.
+
+2. EXAMPLES
+-----------
+Example 1:
+Input:  1 -> 2 -> 3 -> 3 -> 4 -> 4 -> 5
+Output: 1 -> 2 -> 5
+The values 3 and 4 each appear more than once, so all their occurrences are removed.
+
+Example 2:
+Input:  1 -> 1 -> 1 -> 2 -> 3
+Output: 2 -> 3
+
+Example 3:
+Input:  1 -> 1 -> 2 -> 2 -> 3 -> 3
+Output: null
+
+3. INTUITION
+------------
+Because the list is sorted, equal values appear consecutively. Process one group of equal values at a time:
+1. Start at the first node of the group.
+2. Move a second pointer to the first node with a different value.
+3. If the group has multiple nodes, bypass the entire group.
+4. If it has one node, retain that node.
+
+Pointers:
+- previousNode: last retained node (initially dummyHead).
+- leftPointer: first node of the current group.
+- rightPointer: first node after the current group.
+- dummyHead: stable predecessor that allows removing the original head.
+
+4. OPTIMAL JAVA SOLUTION
+------------------------
+class Solution {
+    public ListNode deleteDuplicates(ListNode head) {
+        if (head == null || head.next == null) {
+            return head;
+        }
+
+        ListNode dummyHead = new ListNode(-1);
+        dummyHead.next = head;
+        ListNode previousNode = dummyHead;
+        ListNode leftPointer = head;
+
+        while (leftPointer != null) {
+            ListNode rightPointer = leftPointer.next;
+
+            // Skip all subsequent nodes with the same value.
+            while (rightPointer != null &&
+                   rightPointer.val == leftPointer.val) {
+                rightPointer = rightPointer.next;
+            }
+
+            if (leftPointer.next != rightPointer) {
+                // Duplicate group: remove every occurrence.
+                previousNode.next = rightPointer;
+            } else {
+                // Single occurrence: keep this node.
+                previousNode = leftPointer;
+            }
+
+            leftPointer = rightPointer;
+        }
+
+        return dummyHead.next;
+    }
+}
+
+5. THE KEY CONDITION
+--------------------
+if (leftPointer.next != rightPointer)
+
+No duplicates:
+1 -> 2 -> 3
+     L    R
+leftPointer.next == rightPointer, so keep node 2:
+previousNode = leftPointer;
+
+Duplicates:
+1 -> 2 -> 3 -> 3 -> 3 -> 4
+          L              R
+rightPointer skipped equal-valued nodes. Therefore:
+leftPointer.next != rightPointer
+Remove the whole group:
+previousNode.next = rightPointer;
+
+6. DETAILED DRY RUN
+-------------------
+Input: 1 -> 2 -> 3 -> 3 -> 4 -> 4 -> 5
+
+Initially:
+dummyHead.next = head
+previousNode = dummyHead
+leftPointer = 1
+
+Iteration 1 (value 1):
+rightPointer = 2. No duplicates.
+previousNode = 1; leftPointer = 2.
+
+Iteration 2 (value 2):
+rightPointer = first 3. No duplicates.
+previousNode = 2; leftPointer = first 3.
+
+Iteration 3 (value 3):
+rightPointer starts at second 3 and skips to first 4.
+Duplicates detected: previousNode.next = first 4.
+previousNode remains at 2; leftPointer = first 4.
+
+Iteration 4 (value 4):
+rightPointer skips second 4 and reaches 5.
+Duplicates detected: previousNode.next = 5.
+previousNode remains at 2; leftPointer = 5.
+
+Iteration 5 (value 5):
+rightPointer = null. No duplicates.
+previousNode = 5; leftPointer = null. Stop.
+
+Output: 1 -> 2 -> 5
+
+7. WHY previousNode DOES NOT MOVE FOR DUPLICATES
+------------------------------------------------
+Input: 1 -> 2 -> 3 -> 3 -> 4 -> 4 -> 5
+After retaining 2, previousNode points to 2.
+For duplicate 3s, set 2.next = first 4, but keep previousNode at 2.
+For duplicate 4s, set 2.next = 5.
+If previousNode advanced into a duplicate group, the next relink could preserve nodes that should be deleted.
+
+Rule:
+- Unique node: advance previousNode.
+- Duplicate group: keep previousNode in place.
+- Always advance leftPointer to rightPointer.
+
+8. WHY A DUMMY NODE IS NEEDED
+-----------------------------
+Input: 1 -> 1 -> 1 -> 2 -> 3
+Output: 2 -> 3
+
+The original head must be deleted. Start with:
+dummyHead -> 1 -> 1 -> 1 -> 2 -> 3
+
+When the first group is found to be duplicated:
+previousNode.next = rightPointer;
+
+Because previousNode is dummyHead, the new list begins at 2.
+Return dummyHead.next.
+
+9. TIME AND SPACE COMPLEXITY
+----------------------------
+Time: O(n)
+The nested while loops do not imply O(n^2). The inner loop scans each group once, and the outer loop advances to the next group. Each node is examined a constant number of times. In the worst case, every node must be inspected.
+
+Auxiliary space: O(1)
+Only a dummy node and a constant number of pointers are allocated. No arrays, maps, or recursion are used.
+
+10. EDGE CASES
+--------------
+Input                         Output
+null                          null
+1                             1
+1 -> 1                        null
+1 -> 2 -> 3                   1 -> 2 -> 3
+1 -> 1 -> 2                   2
+1 -> 2 -> 2                   1
+1 -> 1 -> 2 -> 2              null
+1 -> 1 -> 1 -> 2 -> 3         2 -> 3
+1 -> 2 -> 3 -> 3 -> 4         1 -> 2 -> 4
+
+11. INTERVIEW EXPLANATION
+-------------------------
+"Since the linked list is sorted, duplicate values are adjacent. I use a dummy node to handle deletion of the head and three pointers: previousNode, leftPointer, and rightPointer. For each group, rightPointer advances to the first node with a different value. If leftPointer.next differs from rightPointer, the group contains duplicates, so I bypass the entire group using previousNode.next = rightPointer. Otherwise, the node is unique, so I advance previousNode. I then move leftPointer to rightPointer. Every node is processed a constant number of times, giving O(n) time and O(1) auxiliary space."
+
+12. QUICK REVISION
+------------------
+1. Sorted list means duplicates are adjacent.
+2. Dummy node handles deletion of the original head.
+3. leftPointer and rightPointer identify equal-value groups.
+4. previousNode advances only for unique nodes.
+5. Optimal complexity: O(n) time, O(1) space.
+
+Key code:
+while (rightPointer != null &&
+       rightPointer.val == leftPointer.val) {
+    rightPointer = rightPointer.next;
+}
+
+if (leftPointer.next != rightPointer) {
+    previousNode.next = rightPointer;
+} else {
+    previousNode = leftPointer;
+}
+leftPointer = rightPointer;
+
+Memory trick: Scan the group, delete it if duplicated, otherwise keep it. Always advance leftPointer; advance previousNode only for unique nodes.
